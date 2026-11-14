@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\AuthController;
 use Illuminate\Support\Facades\Route;
 
@@ -15,6 +17,14 @@ Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->n
 
 // ---------- Halaman SEMENTARA M1 (diganti pada M4.2 dan M7.4) ----------
 Route::get('/', fn () => view('placeholder', ['title' => 'Katalog (sementara)']))->name('shop.index');
+
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/', fn () => view('placeholder', ['title' => 'Dashboard Admin (sementara)']))->name('dashboard');
+    
+    // M2 - Master Kategori dan Produk
+    Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
+    Route::post('/categories', [CategoryController::class, 'store'])->name('categories.store');
+    Route::put('/categories/{category}', [CategoryController::class, 'update'])->name('categories.update');
+    Route::delete('/categories/{category}', [CategoryController::class, 'destroy'])->name('categories.destroy');
+    Route::resource('products', AdminProductController::class)->except('show');
 });
